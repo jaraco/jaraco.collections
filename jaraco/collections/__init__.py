@@ -35,7 +35,16 @@ def _dispatch(obj: _Matchable) -> Callable:
     # due to ambiguity
     # (https://peps.python.org/pep-0443/#abstract-base-classes).
     if isinstance(obj, re.Pattern):
-        return obj.fullmatch
+        fullmatch = obj.fullmatch
+
+        def match(key):
+            try:
+                return fullmatch(key)
+            except TypeError:
+                # A mapping can contain keys that this pattern cannot match.
+                return None
+
+        return match
     # mypy issue: https://github.com/python/mypy/issues/11071
     if not isinstance(obj, Callable):  # type: ignore[arg-type]
         if not isinstance(obj, Container):
