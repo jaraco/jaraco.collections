@@ -219,8 +219,7 @@ class RangeMap(dict[_RangeMapKT, _VT]):
 
     >>> r.bounds()
     (1, 7)
-
-
+    
     """
 
     def __init__(
