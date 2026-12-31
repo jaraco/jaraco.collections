@@ -152,6 +152,13 @@ class RangeMap(dict[_RangeMapKT, _VT]):
     >>> r[1], r[2], r[3], r[4], r[5], r[6]
     ('a', 'a', 'a', 'b', 'b', 'b')
 
+    Bounds are reported low-to-high regardless of the
+    sort direction used for matching.
+
+    >>> r.bounds()
+    (1, 7)
+
+
     Even float values should work so long as the comparison operator
     supports it.
 
@@ -207,12 +214,26 @@ class RangeMap(dict[_RangeMapKT, _VT]):
     >>> r[1], r[2], r[3], r[4], r[5], r[6]
     ('a', 'a', 'a', 'b', 'b', 'b')
 
+    Bounds are reported low-to-high regardless of the
+    sort direction used for matching.
+
+    >>> r.bounds()
+    (1, 7)
+
+
     That wasn't nearly as easy as before, so an alternate constructor
     is provided:
 
     >>> r = RangeMap.left({1: 'a', 4: 'b', 7: RangeMap.undefined_value})
     >>> r[1], r[2], r[3], r[4], r[5], r[6]
     ('a', 'a', 'a', 'b', 'b', 'b')
+
+    Bounds are reported low-to-high regardless of the
+    sort direction used for matching.
+
+    >>> r.bounds()
+    (1, 7)
+
 
     """
 
@@ -240,7 +261,14 @@ class RangeMap(dict[_RangeMapKT, _VT]):
         )
 
     def __getitem__(self, item: _RangeMapKT) -> _VT:
-        sorted_keys = sorted(self.keys(), **self.sort_params)
+        # bounds are low-to-high, ignoring the reverse sort
+        # direction that left-bounded maps use for matching
+        sort_params = {
+            name: value
+            for name, value in self.sort_params.items()
+            if name != 'reverse'
+        }
+        sorted_keys = sorted(self.keys(), **sort_params)
         if isinstance(item, RangeMap.Item):
             result = self.__getitem__(sorted_keys[item])
         else:
@@ -276,7 +304,14 @@ class RangeMap(dict[_RangeMapKT, _VT]):
             raise KeyError(item) from None
 
     def bounds(self) -> tuple[_RangeMapKT, _RangeMapKT]:
-        sorted_keys = sorted(self.keys(), **self.sort_params)
+        # bounds are low-to-high, ignoring the reverse sort
+        # direction that left-bounded maps use for matching
+        sort_params = {
+            name: value
+            for name, value in self.sort_params.items()
+            if name != 'reverse'
+        }
+        sorted_keys = sorted(self.keys(), **sort_params)
         return (sorted_keys[RangeMap.first_item], sorted_keys[RangeMap.last_item])
 
     # some special values for the RangeMap
