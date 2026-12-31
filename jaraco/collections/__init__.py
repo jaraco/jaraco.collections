@@ -214,6 +214,12 @@ class RangeMap(dict[_RangeMapKT, _VT]):
     >>> r[1], r[2], r[3], r[4], r[5], r[6]
     ('a', 'a', 'a', 'b', 'b', 'b')
 
+    Bounds are reported low-to-high regardless of the
+    sort direction used for matching.
+
+    >>> r.bounds()
+    (1, 7)
+    
     """
 
     def __init__(
@@ -276,7 +282,14 @@ class RangeMap(dict[_RangeMapKT, _VT]):
             raise KeyError(item) from None
 
     def bounds(self) -> tuple[_RangeMapKT, _RangeMapKT]:
-        sorted_keys = sorted(self.keys(), **self.sort_params)
+        # bounds are low-to-high, ignoring the reverse sort
+        # direction that left-bounded maps use for matching
+        sort_params = {
+            name: value
+            for name, value in self.sort_params.items()
+            if name != 'reverse'
+        }
+        sorted_keys = sorted(self.keys(), **sort_params)
         return (sorted_keys[RangeMap.first_item], sorted_keys[RangeMap.last_item])
 
     # some special values for the RangeMap
